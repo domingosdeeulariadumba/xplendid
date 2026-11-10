@@ -10,7 +10,8 @@
 - [X] Containerize the app
 - [X] Design the application architecture
 - [X] Load dataset option
+- [X] Refine the AI Assistant Prompt
 ## In Progress / Pending
-- [ ] Refine the AI Assistant Prompt
 - [ ] Perform unit tests
 - [ ] Add Bayesian features
+- [ ] Add Experiment features for ML
