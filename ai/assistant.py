@@ -57,13 +57,20 @@ def ask_xplendid(session_state: list[dict[str, str]], lang: str = 'en') -> str:
     # Attempt to get response through the xplendid agent
     for api_key, base_url, model, model_provider in credentials: 
         try:
-            chat_model = init_chat_model(
-                 model = model, api_key = api_key, 
-                 base_url = base_url, model_provider = model_provider
-                 )
+            kwargs = dict(model = model, api_key = api_key, model_provider = model_provider)
+            if model_provider != 'google_genai':
+                kwargs['base_url'] = base_url
+            chat_model = init_chat_model(**kwargs)
             xplendid_agent = create_agent(model = chat_model, tools = tools)
             completions = xplendid_agent.invoke({'messages': messages})
-            response = completions['messages'][-1].content
+            content = completions['messages'][-1].content
+            if isinstance(content, list):
+                response = ''.join(
+                    block.get('text', '') for block in content
+                    if isinstance(block, dict) and block.get('type') == 'text'
+                )
+            else:
+                response = content
             return response
         except RateLimitError:
                 return ai_exception[0]
